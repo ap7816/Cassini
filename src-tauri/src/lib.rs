@@ -1799,7 +1799,7 @@ pub fn run() {
                 let app = app.handle().clone();
                 std::thread::spawn(move || {
                     let mut dossiers = steam_scan::dossiers_steamapps();
-                    dossiers.extend(epic_scan::find_manifests_path());
+                    dossiers.extend(epic_scan::chemins_surveilles());
                     dossiers.extend(hoyoplay_scan::dossiers_jeux());
                     dossiers.extend(xbox_scan::dossiers_xbox());
                     watcher::demarrer(app, dossiers);

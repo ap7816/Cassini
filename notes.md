@@ -1022,6 +1022,51 @@ an accent that is too light is darkened while keeping its hue until it reaches
 the AA threshold. Contrast was measured screen by screen: all active text passes
 4.5 in light mode.
 
+### Epic rewrote its launcher, and moved everything
+
+Epic shipped a rewritten launcher at the end of 2026, and it keeps its records
+somewhere else. The old one wrote one `.item` file per game under
+`%PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests`, a folder it **deletes**
+when migrating. The new one writes one line per installation in
+`%LOCALAPPDATA%\com.epicgames.eglv2\installations.jsonl`. The registry value
+`AppDataPath`, which used to point at the old data folder, is gone too.
+
+The result on a migrated machine: no manifests, no registry key, and a library
+that empties itself. Nothing in the app was wrong, the ground had moved.
+
+The new file is JSON Lines. The first line is a header counting the entries, and
+each line after it is one installation: `installationId`, `dir`, `artifactId`,
+`itemId`, `namespace`, `version`, `launchExecutable`, and a `complete` flag.
+
+Three things it does not carry, and where they come from instead:
+
+- **The display name.** `artifactId` reads "Fortnite" for one game and a thirty
+  two character id for the next. Titles come from
+  `cache/prod/catalog-cache.json`, keyed by `itemId`. When that cache is cold,
+  the launcher keeps what it imported under `import-scan/v1-items/<installationId>.item`,
+  which still carries `DisplayName`. Failing both, the `artifactId` is used.
+- **The size on disk.** From `cache/disk-size-cache.json`, keyed by the
+  `appName` field, which is the `artifactId`. The launcher measures when it gets
+  round to it, so this is often incomplete. A missing size is not an error.
+- **Whether the game can be launched.** The `com.epicgames.launcher://` protocol
+  is still registered and now points at the new launcher, so the launch URL is
+  unchanged.
+
+**What did not change, and it matters.** `artifactId` in the new format is the
+old `AppName`, checked against two games, one with a readable name and one with
+an id. So `epic-<artifactId>` is the same game id Cassini already stored, and
+nobody loses their favourites or tags by migrating. A test holds that both
+generations produce the same id, title and launch URL for the same game.
+
+Both formats are read. Migration does not happen on the same day for everyone,
+and reading only the new one would empty the library of anyone who has not
+switched yet, which is the same failure in the other direction.
+
+`complete` is deliberately ignored. It reads `false` for a perfectly playable
+game whose content downloads on demand, Fortnite among them, and filtering on it
+would hide the game. The install directory existing is the test, as it was
+before.
+
 ### Xbox and Microsoft Store
 
 Done, and without elevation, which was the announced difficulty since
