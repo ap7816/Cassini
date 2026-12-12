@@ -38,6 +38,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* Les commandes passent à la ligne plutôt que de rogner le titre. La colonne
+     se règle en largeur, et à la plus étroite les trois boutons ne laissaient
+     plus la place à « STEAM », qui s'affichait « S… ». Un en-tête un peu plus
+     haut vaut mieux qu'un nom de système illisible. */
+  flex-wrap: wrap;
   gap: 8px;
   padding: 0 2px 8px 14px;
   background:
@@ -47,6 +52,9 @@
 }
 
 .headTitle {
+  /* Assez pour un nom court avant que les commandes ne passent dessous. */
+  min-width: 7ch;
+  flex: 1 1 auto;
   font: 700 11px/1 var(--police-ui);
   font-size: calc(12px * calc(var(--ui-font-scale, 1) * var(--txt-e, 1)));
   font-family: var(--ui-font-family, var(--police-ui));

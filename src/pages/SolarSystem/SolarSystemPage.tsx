@@ -66,6 +66,10 @@ import {
   type Largeurs,
 } from './lib/largeurs';
 import css from './SolarSystemPage.module.css';
+import { useDialog } from '../../hooks/useDialog';
+import { AppDialog } from '../../components/AppDialog/AppDialog';
+import { useToast } from '../../features/toast/ToastContext';
+import { ajouterJeuLocal } from '../../features/library/services/ajouterJeuLocal';
 import { abonnerReglages, versionStructure } from '../../features/debug/tuning';
 import {
   reglerMusiquesEvenements,
@@ -156,6 +160,8 @@ export function SolarSystemPage() {
   // largeur par défaut, et son plafond en pourcentage.
   const [largeurs, setLargeurs] = useState<Largeurs>(chargerLargeurs);
   const { t } = useTranslation();
+  const { dlgState, closeDialog, prompt } = useDialog();
+  const toast = useToast();
   const [systemesPerso, setSystemesPerso] = useState<SystemePerso[]>(chargerSystemesPerso);
   const { settings } = useAppSettings();
   // null = aucun choix explicite, on retombe sur la plateforme la plus fournie.
@@ -602,6 +608,31 @@ export function SolarSystemPage() {
   }
 
   /**
+   * Ajouter un programme qu'aucun launcher ne connaît.
+   *
+   * Le service écrit dans le stockage, et l'abonnement ramène le jeu jusqu'ici
+   * sans qu'on ait à le poser dans l'état : c'est ce qui fait qu'un ajout
+   * depuis la bibliothèque se verrait aussi dans la galaxie.
+   *
+   * On rejoint ensuite sa planète. Un jeu ajouté sans launcher atterrit dans
+   * le système « Autre », qui n'est pas forcément celui qu'on regardait, et
+   * ajouter quelque chose sans rien voir bouger donne l'impression qu'il ne
+   * s'est rien passé.
+   */
+  async function handleAjouterJeu() {
+    const r = await ajouterJeuLocal((defaut) => prompt(t('library.addGameTitle'), defaut));
+    if (!r.ok) {
+      if (!r.annule) toast.error(r.message);
+      return;
+    }
+    toast.success(t('library.addGameDone', { title: r.jeu.title }));
+    choisirSysteme(r.jeu.platform ?? 'Other');
+    // Après la reconstruction du système, sans quoi la planète n'existe pas
+    // encore quand on la vise.
+    setTimeout(() => focusPlanetRef.current(r.jeu.id), 600);
+  }
+
+  /**
    * Raccourcis de l'application, en une seule écoute.
    *
    * Répartis entre plusieurs composants, ils finissaient par se marcher dessus
@@ -744,6 +775,7 @@ export function SolarSystemPage() {
         icons={launcherIcons}
         sgdbKeySet={settings.sgdbKeySet}
         onPickGame={handlePickGame}
+        onAjouterJeu={() => void handleAjouterJeu()}
         onPickPlatform={choisirSysteme}
         titre={titreListe}
         teinte={teinteListe}
@@ -828,6 +860,8 @@ export function SolarSystemPage() {
           />
         )}
       </div>
+
+      {dlgState && <AppDialog state={dlgState} onClose={closeDialog} />}
     </div>
   );
 }

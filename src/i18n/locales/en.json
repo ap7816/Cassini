@@ -38,6 +38,9 @@
     "clearSearch": "Clear search",
     "diskUsed": "{{size}} used",
     "diskFree": "{{free}} free",
+    "addGame": "Add a game",
+    "addGameTitle": "Game name",
+    "addGameDone": "{{title}} added to the library",
     "newGame": "New game"
   },
   "gameCard": {

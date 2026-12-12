@@ -21,10 +21,16 @@ function simpleHash(input: string): string {
   return Math.abs(h).toString(36);
 }
 
-// Crée un objet Game minimal à partir d'un chemin vers un exécutable ou raccourci
-export function createGameFromPath(path: string): Game {
+/**
+ * Crée un objet Game minimal à partir d'un chemin vers un exécutable ou raccourci.
+ *
+ * `titre` l'emporte quand il est fourni : le nom du fichier est un point de
+ * départ commode, pas une vérité. « RDR2.exe » et « launcher.exe » font des
+ * titres que personne ne veut lire dans sa bibliothèque.
+ */
+export function createGameFromPath(path: string, titre?: string): Game {
   const fileName = basename(path);
-  const title = stripExtension(fileName).trim() || i18n.t('library.newGame');
+  const title = titre?.trim() || stripExtension(fileName).trim() || i18n.t('library.newGame');
 
   return {
     id: `local-${simpleHash(path)}`,

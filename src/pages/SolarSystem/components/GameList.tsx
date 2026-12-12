@@ -157,6 +157,8 @@ type Props = {
   onCreerSysteme: () => void;
   /** Ouvre la modification du système personnalisé consulté. */
   onModifierSysteme: () => void;
+  /** Ajouter un programme qu'aucun launcher ne connaît. */
+  onAjouterJeu: () => void;
   /** Système personnalisé consulté : ajoute un jeu trouvé ailleurs. */
   onAjouterAuSysteme?: (game: Game) => void;
   /** Système personnalisé consulté : retire un de ses jeux. */
@@ -210,6 +212,7 @@ export function GameList({
   systemes,
   onCreerSysteme,
   onModifierSysteme,
+  onAjouterJeu,
   onAjouterAuSysteme,
   onRetirerDuSysteme,
   largeurListe,
@@ -351,6 +354,19 @@ export function GameList({
                 {t('common.edit')}
               </button>
             )}
+            {/* Un jeu qu'aucun launcher ne connaît : un titre acheté hors
+                boutique, un émulateur, un outil. Il rejoint le système
+                « Autre », qui apparaît de lui-même dès qu'il contient
+                quelque chose. */}
+            <button
+              type="button"
+              className={css.headActualiser}
+              onClick={onAjouterJeu}
+              title={t('library.addGame')}
+              aria-label={t('library.addGame')}
+            >
+              <IconeHud nom="ajouter" />
+            </button>
             {/* Le scan tourne déjà au démarrage et au retour sur la fenêtre ;
                 ce bouton est pour qui vient d'installer ou de désinstaller
                 et ne veut pas attendre. */}

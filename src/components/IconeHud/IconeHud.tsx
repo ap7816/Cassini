@@ -28,9 +28,11 @@ export type NomIconeHud =
   | 'volumeMuet'
   | 'desinstaller'
   | 'actualiser'
+  | 'ajouter'
   | 'valide';
 
 const TRACES: Record<NomIconeHud, ReactNode> = {
+  ajouter: <path d="M12 5v14M5 12h14" />,
   dossier: <path d="M3 7h6l2 2h10v10H3z" />,
   aleatoire: (
     <>
